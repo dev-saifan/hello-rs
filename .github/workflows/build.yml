@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build stripped ELF binary
+        run: make
+
+      - name: Package .tar.zst and SHA-256
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          ARCHIVE="hello-rs-${VERSION}-x86_64-linux.tar.zst"
+          tar --zstd -cvf "$ARCHIVE" hello LICENSE
+          sha256sum "$ARCHIVE" > "${ARCHIVE}.sha256"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            *.tar.zst
+            *.tar.zst.sha256
