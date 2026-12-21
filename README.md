@@ -10,11 +10,31 @@ Because printing one sentence shouldn't require `./configure` or external crates
 
 - **Zero dependencies:** Pure Rust standard library (`std`), built directly via `rustc`.
 - **1-to-1 CLI behavior:** Supports `-t` / `--traditional`, `-g` / `--greeting=TEXT`, clustered short flags (`-tg`), `--` operand separation, and strict GNU-style error messages.
-- **Simple build:** Just `make` and `sudo make install`.
+- **Prebuilt Linux binaries:** Clean `.tar.zst` archives for `x86_64` and `aarch64` built via GitHub Actions, containing only the stripped `hello` ELF binary and `LICENSE`.
 
 ## Installation
 
-### From Source
+### Option 1: Prebuilt Binaries (x86_64 & aarch64)
+
+Download the archive and SHA-256 checksum for your architecture from the [Releases](https://github.com/dev-saifan/hello-rs/releases/) page:
+
+```sh
+# Example for x86_64 (replace x86_64 with aarch64 for ARM64)
+curl -LO https://github.com/dev-saifan/hello-rs/releases/download/v2.12.3/hello-rs-2.12.3-x86_64-linux.tar.zst
+curl -LO https://github.com/dev-saifan/hello-rs/releases/download/v2.12.3/hello-rs-2.12.3-x86_64-linux.tar.zst.sha256
+
+# Verify checksum
+sha256sum -c hello-rs-2.12.3-x86_64-linux.tar.zst.sha256
+
+# Extract and install
+tar -xf hello-rs-2.12.3-x86_64-linux.tar.zst
+sudo install -m 755 hello /usr/local/bin/hello
+```
+
+### Option 2: Build from Source
+
+Requires `rustc` and `make`:
+
 ```sh
 git clone https://github.com/dev-saifan/hello-rs.git
 cd hello-rs
@@ -22,14 +42,16 @@ make
 sudo make install
 ```
 
-### Custom Prefix (No Root Required but required .local to be in PATH)
+To install into a custom directory without `sudo`:
+
 ```sh
 make install PREFIX="\$HOME/.local"
 ```
 
 ### Uninstall
+
 ```sh
-sudo make uninstall
+sudo rm -f /usr/local/bin/hello
 ```
 
 ## Usage
